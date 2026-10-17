@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "agent-device": {
+        "type": "local",
+        "command": [
+          "mise",
+          "exec",
+          "--",
+          "npx",
+          "-y",
+          "agent-device@0.21.28",
+          "mcp"
+        ]
+      }
+    }
+  }
+}
