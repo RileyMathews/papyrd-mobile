@@ -26,7 +26,6 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   scheme: "papyrd",
   userInterfaceStyle: "automatic",
-  newArchEnabled: true,
   ios: {
     supportsTablet: true,
     bundleIdentifier: "com.rileymathews.papyrd",
@@ -40,7 +39,6 @@ const config: ExpoConfig = {
       foregroundImage: "./assets/adaptive-icon.png",
       backgroundColor: "#001020",
     },
-    edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
     package: "com.rileymathews.papyrd",
     ...(androidVersionCode === undefined
@@ -50,11 +48,6 @@ const config: ExpoConfig = {
   web: {
     output: "static",
     favicon: "./assets/favicon.png",
-  },
-  splash: {
-    image: "./assets/splash.png",
-    resizeMode: "contain",
-    backgroundColor: "#001020",
   },
   plugins: [
     "expo-router",

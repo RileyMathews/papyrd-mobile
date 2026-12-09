@@ -12,18 +12,18 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           submodules: recursive
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5.6.0
       - run: pnpm install --frozen-lockfile
       - run: node --test tests/*.test.mjs
       - run: python3 scripts/build-review-demo.py --check
       - run: pnpm exec tsc --noEmit
       - run: pnpm lint
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1.349.0
         with:
-          ruby-version: "4.0.3"
+          ruby-version: "4.0.10"
           bundler-cache: true
       - name: Ruby release tests
         run: bundle exec ruby tests/fastlane_test.rb

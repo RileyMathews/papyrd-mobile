@@ -1,13 +1,11 @@
 "use dom";
 
-import "@/vendor/foliate-js/view.js";
-
 import type {
   CSSProperties,
   PointerEvent as ReactPointerEvent,
   WheelEvent as ReactWheelEvent,
 } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import {
   buildFoliateInjectedCss,
@@ -208,15 +206,17 @@ export default function FoliateReaderDom({
   const [state, setState] = useState<FoliateReaderDomTestState>(EMPTY_STATE);
   const [activeImage, setActiveImage] = useState<ActiveReaderImage | null>(null);
 
-  columnPreferenceRef.current = columnPreference;
-  fontScaleRef.current = fontScale;
-  loadBookRef.current = loadBook;
-  onProgressChangedRef.current = onProgressChanged;
-  onReaderStateChangeRef.current = onReaderStateChange;
-  reportDiagnosticRef.current = reportDiagnostic;
-  remoteXPointerRef.current = remoteXPointer;
-  testBridgeRef.current = testBridge;
-  stateRef.current = state;
+  useLayoutEffect(() => {
+    columnPreferenceRef.current = columnPreference;
+    fontScaleRef.current = fontScale;
+    loadBookRef.current = loadBook;
+    onProgressChangedRef.current = onProgressChanged;
+    onReaderStateChangeRef.current = onReaderStateChange;
+    reportDiagnosticRef.current = reportDiagnostic;
+    remoteXPointerRef.current = remoteXPointer;
+    testBridgeRef.current = testBridge;
+    stateRef.current = state;
+  });
 
   const logDiagnostic = useCallback((message: string) => {
     console.log(`[foliate-reader] ${message}`);
@@ -322,6 +322,7 @@ export default function FoliateReaderDom({
         }
 
         patchState({ status: "Preparing foliate..." });
+        await import("@/vendor/foliate-js/view.js");
         const file = await createBookFile(payload, bookTitle);
 
         if (isCancelled || !containerRef.current) {

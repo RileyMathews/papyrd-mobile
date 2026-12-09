@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { File } from "expo-file-system";
+import { useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
 
 import FoliateReaderDom, {
   type FoliateReaderChapterNavigationRequest,
@@ -77,8 +77,11 @@ export function FoliateReaderScreen({ bookId, title }: FoliateReaderScreenProps)
   const latestProgressRef = useRef<FoliateReaderProgress | null>(null);
   const pushTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  bookRef.current = book;
   const navigation = useNavigation();
+
+  useLayoutEffect(() => {
+    bookRef.current = book;
+  }, [book]);
 
   useLayoutEffect(() => {
     navigation.setOptions({

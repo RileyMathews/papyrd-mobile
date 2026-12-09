@@ -19,22 +19,13 @@ export function OpdsSettingsScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
 
-  async function loadServers() {
-    setIsLoading(true);
-    setMessage(null);
-
-    try {
-      const settings = await getAppSettings();
-      setServers(settings.opdsServers);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Failed to load OPDS servers.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   useEffect(() => {
-    void loadServers();
+    void getAppSettings()
+      .then((settings) => setServers(settings.opdsServers))
+      .catch((error) => {
+        setMessage(error instanceof Error ? error.message : "Failed to load OPDS servers.");
+      })
+      .finally(() => setIsLoading(false));
   }, []);
 
   async function saveServer(server: OpdsServerSettings) {
@@ -131,13 +122,15 @@ function OpdsServerCard({
   onRemove: (server: OpdsServerSettings) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(server);
+  const [previousServer, setPreviousServer] = useState(server);
   const [isSaving, setIsSaving] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
 
-  useEffect(() => {
+  if (server !== previousServer) {
+    setPreviousServer(server);
     setDraft(server);
-  }, [server]);
+  }
 
   async function handleSave() {
     setIsSaving(true);
