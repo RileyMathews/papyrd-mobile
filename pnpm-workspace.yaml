@@ -4,7 +4,6 @@ packages:
 overrides:
   postcss@<8.5.10: 8.5.14
 
-# pnpm v11 reads project settings from this file, not .npmrc.
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false

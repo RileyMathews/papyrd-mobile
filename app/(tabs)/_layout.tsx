@@ -23,7 +23,11 @@ export default function TabLayout() {
         options={{
           tabBarLabel: "Library",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="library-outline" size={size} color={color} />
+            <Ionicons
+              name="library-outline"
+              size={size}
+              color={typeof color === "string" ? color : undefined}
+            />
           ),
         }}
       />
@@ -32,7 +36,11 @@ export default function TabLayout() {
         options={{
           tabBarLabel: "Settings",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size} color={color} />
+            <Ionicons
+              name="settings-outline"
+              size={size}
+              color={typeof color === "string" ? color : undefined}
+            />
           ),
         }}
       />

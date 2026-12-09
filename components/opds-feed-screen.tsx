@@ -175,38 +175,31 @@ function PublicationCard({
   const selfLink = getPublicationSelfLink(publication);
   const hasAcquisitionLinks = getPublicationAcquisitionLinks(publication).length > 0;
   const canResolveDownload = hasAcquisitionLinks || Boolean(selfLink);
-  const [downloadedBook, setDownloadedBook] = useState<LocalBook | null>(null);
-  const [isCheckingDownload, setIsCheckingDownload] = useState(() => isNativeDownloadSupported());
+  const [downloadLookup, setDownloadLookup] = useState<{
+    publication: OpdsPublication;
+    server: OpdsServerSettings;
+    book: LocalBook | null;
+  } | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const currentLookup =
+    downloadLookup?.publication === publication && downloadLookup.server === server
+      ? downloadLookup
+      : null;
 
   useEffect(() => {
     if (!isNativeDownloadSupported()) {
-      setDownloadedBook(null);
-      setIsCheckingDownload(false);
       return;
     }
 
     let isActive = true;
 
-    setDownloadedBook(null);
-    setIsCheckingDownload(true);
     void findLocalBookForPublication(publication, server)
+      .catch(() => null)
       .then((book) => {
-        if (!isActive) {
-          return;
+        if (isActive) {
+          setDownloadLookup({ publication, server, book });
         }
-
-        setDownloadedBook(book);
-        setIsCheckingDownload(false);
-      })
-      .catch(() => {
-        if (!isActive) {
-          return;
-        }
-
-        setDownloadedBook(null);
-        setIsCheckingDownload(false);
       });
 
     return () => {
@@ -216,8 +209,8 @@ function PublicationCard({
 
   const downloadActionState = getDownloadActionState({
     canResolveDownload,
-    downloadedBook,
-    isCheckingDownload,
+    downloadedBook: currentLookup?.book ?? null,
+    isCheckingDownload: isNativeDownloadSupported() && currentLookup === null,
     isDownloading,
   });
 
@@ -253,7 +246,11 @@ function PublicationCard({
     try {
       const publicationDocument = await loadDownloadablePublication();
       const book = await downloadPublicationToLibrary(publicationDocument, server);
-      setDownloadedBook(book);
+      setDownloadLookup((lookup) =>
+        lookup?.publication === publication && lookup.server === server
+          ? { publication, server, book }
+          : lookup,
+      );
     } catch (downloadError) {
       setDownloadError(
         downloadError instanceof Error ? downloadError.message : "Failed to download this book.",
